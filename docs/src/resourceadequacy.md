@@ -34,9 +34,9 @@ of event-periods (e.g. event-hours per year, event-days per year). When
 reported in terms of event-hours, LOLE is sometimes referred to as LOLH
 (loss-of-load hours).
 
-**Loss-of-Load Events (LOLEv)** is the expected number of contiguous shortfall events over the study period.
-An event can contain several consecutive event-periods and can cross a calendar-day boundary.
-LOLEv therefore measures event frequency rather than the number of shortfall periods or days, complementing LOLE and EUE.
+**Loss-of-Load Events (LOLEv)** is the expected number of shortfall events
+over the study period [[2]](#References). For an annual study, it is
+expressed in events per year.
 
 For definitions, references and a practical comparison of resource adequacy metrics, see [Multi-Metric Resource Adequacy Analyses with PRAS](@ref multi_metric_resource_adequacy).
 
@@ -63,3 +63,6 @@ resource adequacy assessment.
     proposed resource adequacy metrics]
     (https://www.epri.com/research/products/000000003002023230). 
     Tech. Rep. 3002023230, Electric Power Research Institute (EPRI).
+2. North American Electric Reliability Corporation (NERC). (2018).
+    [Probabilistic Adequacy and Measures](https://www.nerc.com/globalassets/who-we-are/standing-committees/rstc/pawg/probabilistic_adequacy_and_measures_report.pdf#page=12).
+    Technical Reference Report, Chapter 1, Equation (6).
