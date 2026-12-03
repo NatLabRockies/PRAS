@@ -104,7 +104,7 @@
 
 # ```math
 # \mathrm{LOLE} =
-# \mathbb{E}\left[\sum_t
+# \mathbb{E}_s\left[\sum_t
 # \mathbf{1}\left(\sum_r S_{r,t,s} > 0\right)\right]
 # ```
 #
@@ -114,7 +114,7 @@
 # LOLD counts the expected number of days containing at least one shortfall:
 
 # ```math
-# \mathrm{LOLD} = \mathbb{E}\left[\sum_d I_{d,s}\right]
+# \mathrm{LOLD} = \mathbb{E}_s\left[\sum_d I_{d,s}\right]
 # ```
 #
 # where:
@@ -133,7 +133,7 @@
 #
 # ```math
 # \mathrm{LOLEv} =
-# \mathbb{E}\left[\sum_t
+# \mathbb{E}_s\left[\sum_t
 # \mathbf{1}\left(
 # \sum_r S_{r,t,s} > 0
 # \;\land\;
@@ -149,7 +149,7 @@
 
 # ```math
 # \mathrm{EUE} =
-# \mathbb{E}\left[\sum_t \sum_r S_{r,t,s}\,\Delta t\right]
+# \mathbb{E}_s\left[\sum_t \sum_r S_{r,t,s}\,\Delta t\right]
 # ```
 #
 # ## Event Duration and Energy
