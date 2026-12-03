@@ -1,58 +1,41 @@
-# PRAS Files
+# PRAS I/O
 
-PRASFiles.jl provides functionality for reading and writing PRAS-specific file formats, allowing you to save and load resource adequacy data structures.
+PRASFiles.jl reads and writes system models in the `.pras` format.
+Once an assessment is complete, it can also export shortfall results to JSON for analysis outside Julia.
 
-This package enables:
+## Loading and saving system models
 
-- Loading and saving PRAS system models
-- Importing data from various formats
-- Exporting results and system information to standard formats
+We load a `.pras` file into Julia with `SystemModel`.
+If we change the model, we can save a new copy with `savemodel`.
+The [System Model Specification](@ref system_specification) shows both operations and the [.pras File Format](@ref prasfile) describes how the model data are organized in HDF5.
 
-For detailed information on available methods and types, see the [API Reference](./api.md).
+## [Shortfall result exports](@id exporting_shortfall_events)
 
-## [Exporting shortfall events](@id exporting_shortfall_events)
+When an assessment requests `Shortfall()` or `ShortfallSamples()`, [`saveshortfall`](@ref PRASFiles.saveshortfall) writes aggregate shortfall results for the system and each region.
+For a `ShortfallEvents()` result, [`saveevents`](@ref PRASFiles.saveevents) writes system-wide and regional event summaries.
 
-`saveevents` writes a `ShortfallEventsResult` to `pras_event_results.json` inside a timestamped output directory.
-See [Shortfall Events](@ref shortfall_events) for event definitions and guidance on choosing a result specification.
+To include the individual records from the [Shortfall Events example](@ref shortfall_events) alongside those summaries, we pass `include_events=true`.
 
 ```julia
-using PRAS
-
-sys = PRAS.rts_gmlc()
-events, = assess(sys, SequentialMonteCarlo(samples=100, seed=1), ShortfallEvents())
-
-summary_directory = saveevents(events, sys, "event_results_summary")
-records_directory = saveevents(
-    events, sys, "event_results_with_records";
-    include_events=true,
-)
+output_dir = saveevents(events, sys, "event_results"; include_events=true)
 ```
 
-Both calls export the sample count, system type parameters, system attributes and timestamps.
-They also export `lolev`, `mean_event_duration`, `max_event_duration`, `mean_event_energy`, `max_event_energy` and `total_events` at system and regional levels.
-Each metric contains `mean` and `stderror` fields; for the maximum metrics, `mean` holds the observed maximum and `stderror` is zero.
-`total_events` counts all observed events rather than averaging their counts across samples.
+This call writes `pras_event_results.json` in the directory returned as `output_dir`.
+In each summary, `total_events` counts all events across the Monte Carlo samples and `lolev.mean` gives the average count per sample.
+With the default `include_events=false`, the file reports how many events occurred and leaves the system and regional event lists empty.
 
-With the default `include_events=false`, `system_events` and each region's `events` array are empty even when `total_events` is positive.
-This omits records from the JSON file only; it does not change what `ShortfallEvents()` records during simulation.
-With `include_events=true`, the same summary fields are accompanied by flattened event records.
-The JSON uses `system_events` for system records and `region_results`, each containing a region `name` and an `events` array, for regional records.
+When we include individual records, we can find system-wide events in `system_events`.
+For regional events, we look up the region by name in `region_results` and read its `events` array.
 
-For example, an individual record for 10 MW of shortfall over two 15-minute timesteps in a system with energy units of MWh would be:
+In this hourly model, the event in the first sample spans the timesteps beginning at midnight and 01:00 on January 1.
+The total unserved energy over those two hours is 5 MWh.
 
 ```json
 {
   "sample_id": 1,
   "start_timestamp": "2020-01-01T00:00:00.000+00:00",
-  "end_timestamp": "2020-01-01T00:15:00.000+00:00",
+  "end_timestamp": "2020-01-01T01:00:00.000+00:00",
   "duration_periods": 2,
   "energy": 5.0
 }
 ```
-
-`sample_id` is one-based and identifies the Monte Carlo sample containing the event.
-The timestamps label the first and last included timesteps, so `end_timestamp` is not an exclusive end boundary.
-`duration_periods` is a timestep count; its physical duration follows from the timestep length `L` and time unit `T` in `type_params`.
-`energy` is total unserved energy converted to the energy unit `E` in `type_params`, not the raw sum stored in the internal event object.
-
-Event exports are separate from the aggregate `pras_results.json` files written by `saveshortfall` and do not include EUE, LOLE or NEUE fields.

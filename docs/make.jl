@@ -39,12 +39,12 @@ makedocs(
         ],        
         "PRAS Components " => [
             "System Model Specification" => "PRAS/sysmodelspec.md",
+            "PRAS I/O" => "PRASFiles/index.md",
             "Simulation Specifications" => "PRAS/simulations.md",
             "Result Specifications" => "PRAS/results.md",
             "Capacity Credit Calculation" => "PRAS/capacitycredit.md",            
         ],
         ".pras File Format" => "SystemModel_HDF5_spec.md",
-        "PRAS Files" => "PRASFiles/index.md",
         "Tutorials" => [
             "PRAS 101 Walkthrough" => "examples/pras_walkthrough.md",
             "Demand Response Walkthrough" => "examples/demand_response_walkthrough.md",

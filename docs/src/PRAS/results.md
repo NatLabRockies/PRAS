@@ -171,8 +171,8 @@ end
 ```
 
 Both boundary indices are inclusive.
-`last_timestamp` labels the final timestep included in the event; it is not the timestamp of the following timestep.
-For example, an event covering three 15-minute timesteps lasts 45 minutes.
+`last_timestamp` labels the start of the final timestep in the event.
+In an hourly model, an event with timestamps of 00:00 and 01:00 covers two hours.
 
 ##### Event Metrics and Units
 
@@ -198,9 +198,8 @@ The maximum metrics also report zero standard error because they return observed
 Duration metric values count simulation timesteps and their display identifies the timestep length and unit.
 Energy metrics use the system's configured energy unit, such as MWh or kWh.
 The internal `event.energy` field is an unconverted sum of shortfall power values, so it must not be interpreted directly as energy in that unit.
-For example, 10 MW of shortfall over two 15-minute timesteps gives an internal sum of 20 and an event energy of 5 MWh after conversion.
-
-For JSON output, see [Exporting shortfall events](@ref exporting_shortfall_events).
+For example, a shortfall of 2 MW in the first hour and 3 MW in the second gives 5 MWh of unserved energy.
+The [exported JSON record](@ref exporting_shortfall_events) stores that total in its `energy` field when the model uses MWh.
 
 ### Surplus
 The Surplus family of result specifications (`Surplus` and
