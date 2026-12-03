@@ -241,7 +241,7 @@ val(x::LOLEv) = val(x.lolev)
 stderror(x::LOLEv) = stderror(x.lolev)
 
 function Base.show(io::IO, x::LOLEv{N,L,T}) where {N,L,T}
-    print(io, "LOLEv = ", x.lolev, " events")
+    print(io, "LOLEv = ", x.lolev, " events/", N*L == 1 ? "" : N*L, unitsymbol(T))
 end
 
 
