@@ -189,7 +189,8 @@ regional_mean_energy = MeanEventEnergy(events, region)
 
 All five metrics support either the whole system or a region name.
 `LOLEv` averages event counts across samples, including samples with no events.
-The mean duration and energy metrics pool all observed events; the maximum metrics report the largest observed event rather than an average of per-sample maxima.
+`MeanEventDuration` and `MeanEventEnergy` give equal weight to each shortfall event observed across those samples.
+The maximum metrics report the largest duration and energy observed across all events.
 See [Multi-Metric Resource Adequacy Analyses with PRAS](@ref multi_metric_resource_adequacy) for their interpretation.
 
 If no events are observed, all five event metrics return zero with zero standard error.

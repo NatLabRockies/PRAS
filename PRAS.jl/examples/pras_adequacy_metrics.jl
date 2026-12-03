@@ -156,6 +156,9 @@
 # Samples without events contribute zero to the event count used by LOLEv but do not contribute a zero-duration or zero-energy event to these means.
 # `MaxEventDuration` and `MaxEventEnergy` return the largest observed duration and energy across the pooled events, not the mean of each sample's maximum.
 #
+#md # !!! note
+#md #     Whereas LOLE, LOLD, LOLEv and EUE average over Monte Carlo samples, `MeanEventDuration` and `MeanEventEnergy` average over all shortfall events observed across those samples.
+#
 # See [Shortfall Events](@ref shortfall_events) for units, standard errors and result accessors.
 #
 # ## Analysis with PRAS
