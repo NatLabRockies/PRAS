@@ -81,22 +81,18 @@
 
 # ## Mathematical Interpretation
 #
-# In PRAS, adequacy metrics can be interpreted from Monte Carlo shortfall
-# samples.
-#
-# Using the following notation:
+# For a system with multiple regions, we sum the regional shortfalls at each timestep within each Monte Carlo sample.
+# We use the following notation to define LOLE, LOLD, LOLEv and EUE for the system as a whole.
 #
 # - ``r`` indexes regions
 # - ``t`` indexes timestamps
 # - ``d`` indexes calendar days
-# - ``s`` indexes Monte Carlo samples
+# - ``s`` indexes Monte Carlo samples and ``\mathbb{E}_s`` denotes expectation over those samples
 # - ``e`` indexes adequacy events
 # - ``S_{r,t,s}`` denotes the shortfall in region ``r``, at timestamp ``t``,
 #   in Monte Carlo sample ``s``
 # - ``T(d)`` is the set of timestamps in day ``d``
 # - ``\Delta t`` is the duration of each simulation time step
-#
-# the adequacy metrics can be expressed as expectations over Monte Carlo samples:
 #
 # ### LOLE
 #
@@ -129,7 +125,8 @@
 
 # ### LOLEv
 #
-# LOLEv counts the expected number of transitions from no system shortfall to positive system shortfall:
+# LOLEv is the expected number of runs of consecutive shortfall periods.
+# We count each run once, at the timestep when total system shortfall goes from zero to positive.
 #
 # ```math
 # \mathrm{LOLEv} =
