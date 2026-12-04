@@ -151,9 +151,10 @@ In sample 1, timesteps 1–3 therefore form one system event despite Region A ha
 events, = assess(sys, SequentialMonteCarlo(samples=1000), ShortfallEvents())
 region = first(sys.regions.names)
 
-system_events = events[1]          # System events in sample 1
+system_events = events[1]           # System events in sample 1
 regional_events = events[region, 1] # Regional events in sample 1
-events_by_sample = events[region]  # Regional event lists for every sample
+system_events_by_sample = events[]  # System event lists for every sample
+events_by_sample = events[region]   # Regional event lists for every sample
 ```
 
 Samples without events have empty event lists.

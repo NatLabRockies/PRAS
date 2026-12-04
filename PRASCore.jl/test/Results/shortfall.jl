@@ -290,6 +290,7 @@ end
 
     # System events and sample identity
 
+    @test result[] == system_events
     selected = @test_logs eventsinterval(result, DD.periods)
     @test selected == system_events
     empty!(selected[1])

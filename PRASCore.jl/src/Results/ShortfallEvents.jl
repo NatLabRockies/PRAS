@@ -150,6 +150,16 @@ struct ShortfallEventsResult{N,L,T<:Period,P<:PowerUnit,E<:EnergyUnit} <: Result
 end
 
 """
+    getindex(x::ShortfallEventsResult)
+
+Return one list of system-wide shortfall events per sample, including empty
+lists for samples without events.
+"""
+function getindex(x::ShortfallEventsResult)
+    return x.system_events
+end
+
+"""
     getindex(x::ShortfallEventsResult, s::Int)
 
 Return the vector of system-wide shortfall events for sample `s`.
