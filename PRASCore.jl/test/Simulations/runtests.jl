@@ -798,14 +798,15 @@
     @testset "Subhourly event energy" begin
         sys = deepcopy(TestData.singlenode_a_5min)
         sys.generators.capacity .= 0
-        sys.regions.load .= [12 12 0 12]
+        sys.regions.load .= [6 18 0 12]
 
         spec = SequentialMonteCarlo(samples=2, seed=42, threaded=false)
         events, = assess(sys, spec, ShortfallEvents())
         region = first(sys.regions.names)
 
-        # The two events contain 12 MW for 10 minutes and 12 MW for 5 minutes.
-        # Their energies are 2 MWh and 1 MWh.
+        # The two events have energies of 2 MWh and 1 MWh.
+        @test [ev.peak_power for ev in events[1]] == [18, 12]
+        @test [ev.peak_power for ev in events[region, 1]] == [18, 12]
         @test val(MeanEventEnergy(events)) ≈ 1.5
         @test val(MaxEventEnergy(events)) ≈ 2.0
         @test val(MeanEventEnergy(events, region)) ≈ 1.5
@@ -817,7 +818,7 @@
         sys.generators.capacity .= 0
         sys.interfaces.limit_forward .= 0
         sys.interfaces.limit_backward .= 0
-        sys.regions.load .= [1 0 1 0; 0 1 0 0; 0 0 0 0]
+        sys.regions.load .= [6 0 2 0; 1 4 0 0; 0 0 0 0]
 
         spec = SequentialMonteCarlo(samples=2, seed=42, threaded=false)
         events, = assess(sys, spec, ShortfallEvents())
@@ -828,7 +829,10 @@
             @test [(ev.start_idx, ev.end_idx) for ev in events["Region A", s]] ==
                   [(1, 1), (3, 3)]
             @test [(ev.start_idx, ev.end_idx) for ev in events["Region B", s]] ==
-                  [(2, 2)]
+                  [(1, 2)]
+            @test only(events[s]).peak_power == 7
+            @test [ev.peak_power for ev in events["Region A", s]] == [6, 2]
+            @test only(events["Region B", s]).peak_power == 4
         end
 
         @test val(LOLEv(events)) == 1.0

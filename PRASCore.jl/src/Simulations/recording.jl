@@ -549,16 +549,19 @@ function record!(
             end
 
             acc.region_event_energy[r] += regionshortfall
+            acc.region_event_peak[r] = max(acc.region_event_peak[r], regionshortfall)
 
         elseif acc.in_region_event[r]
             push!(acc.region_events[r, sampleid],
                   Results.ShortfallEvent(
                       acc.region_event_start[r],
                       t - 1,
-                      acc.region_event_energy[r]))
+                      acc.region_event_energy[r],
+                      acc.region_event_peak[r]))
             acc.in_region_event[r] = false
             acc.region_event_start[r] = 0
             acc.region_event_energy[r] = 0
+            acc.region_event_peak[r] = 0
         end
 
         isshortfall |= isregionshortfall
@@ -571,16 +574,19 @@ function record!(
             acc.system_event_energy = 0
         end
         acc.system_event_energy += totalshortfall
+        acc.system_event_peak = max(acc.system_event_peak, totalshortfall)
 
     elseif acc.in_system_event
         push!(acc.system_events[sampleid],
               Results.ShortfallEvent(
                   acc.system_event_start,
                   t - 1,
-                  acc.system_event_energy))
+                  acc.system_event_energy,
+                  acc.system_event_peak))
         acc.in_system_event = false
         acc.system_event_start = 0
         acc.system_event_energy = 0
+        acc.system_event_peak = 0
     end
 
     return
@@ -593,10 +599,12 @@ function reset!(acc::Results.ShortfallEventsAccumulator, sampleid::Int)
               Results.ShortfallEvent(
                   acc.system_event_start,
                   acc.nperiods,
-                  acc.system_event_energy))
+                  acc.system_event_energy,
+                  acc.system_event_peak))
         acc.in_system_event = false
         acc.system_event_start = 0
         acc.system_event_energy = 0
+        acc.system_event_peak = 0
     end
 
     for r in eachindex(acc.in_region_event)
@@ -605,10 +613,12 @@ function reset!(acc::Results.ShortfallEventsAccumulator, sampleid::Int)
                   Results.ShortfallEvent(
                       acc.region_event_start[r],
                       acc.nperiods,
-                      acc.region_event_energy[r]))
+                      acc.region_event_energy[r],
+                      acc.region_event_peak[r]))
             acc.in_region_event[r] = false
             acc.region_event_start[r] = 0
             acc.region_event_energy[r] = 0
+            acc.region_event_peak[r] = 0
         end
     end
 

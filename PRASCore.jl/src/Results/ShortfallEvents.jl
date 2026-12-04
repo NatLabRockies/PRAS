@@ -9,7 +9,8 @@ with positive shortfall. A `ShortfallEventsResult` can be indexed by sample
 number to retrieve system-wide events or by region name and sample number to
 retrieve regional events. Each event records its starting timestep, ending
 timestep and an `energy` field containing the integer sum of shortfall power
-values over those timesteps.
+values over those timesteps. Its `peak_power` is the largest shortfall
+in any one timestep of the event, expressed in the system's power unit.
 
 Convert the stored sum using the timestep length and system power and energy
 units to obtain unserved energy. For example, two 15-minute timesteps at 10 MW
@@ -26,10 +27,10 @@ events, =
 system_events = events[1]
 regional_events = events["Region A", 1]
 
-# Each event has start_idx, end_idx and energy fields
 first_system_event = first(system_events)
 start_idx = first_system_event.start_idx
 end_idx = first_system_event.end_idx
+peak_power = first_system_event.peak_power
 raw_energy = first_system_event.energy
 _, L, T, P, E = get_params(sys)
 energy = conversionfactor(L, T, P, E) * raw_energy
@@ -56,12 +57,14 @@ struct ShortfallEvent
     start_idx::Int
     end_idx::Int
     energy::Int
+    peak_power::Int
 
-    function ShortfallEvent(start_idx::Int, end_idx::Int, energy::Int)
+    function ShortfallEvent(start_idx::Int, end_idx::Int, energy::Int, peak_power::Int)
         start_idx > 0 || throw(DomainError(start_idx, "start_idx must be positive"))
         end_idx >= start_idx || throw(DomainError(end_idx, "end_idx must be >= start_idx"))
         energy >= 0 || throw(DomainError(energy, "energy must be non-negative"))
-        new(start_idx, end_idx, energy)
+        peak_power >= 0 || throw(DomainError(peak_power, "peak_power must be non-negative"))
+        new(start_idx, end_idx, energy, peak_power)
     end
 end
 
@@ -90,10 +93,12 @@ mutable struct ShortfallEventsAccumulator <: ResultAccumulator{ShortfallEvents}
     in_system_event::Bool
     system_event_start::Int
     system_event_energy::Int
+    system_event_peak::Int
 
     in_region_event::Vector{Bool}
     region_event_start::Vector{Int}
     region_event_energy::Vector{Int}
+    region_event_peak::Vector{Int}
 
     nperiods::Int
 end
@@ -110,15 +115,17 @@ function accumulator(
     in_system_event = false
     system_event_start = 0
     system_event_energy = 0
+    system_event_peak = 0
 
     in_region_event = falses(nregions)
     region_event_start = zeros(Int, nregions)
     region_event_energy = zeros(Int, nregions)
+    region_event_peak = zeros(Int, nregions)
 
     return ShortfallEventsAccumulator(
         system_events, region_events,
-        in_system_event, system_event_start, system_event_energy,
-        in_region_event, region_event_start, region_event_energy,
+        in_system_event, system_event_start, system_event_energy, system_event_peak,
+        in_region_event, region_event_start, region_event_energy, region_event_peak,
         N)
 end
 

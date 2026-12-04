@@ -157,8 +157,10 @@ events_by_sample = events[region]  # Regional event lists for every sample
 ```
 
 Samples without events have empty event lists.
-Unlike `ShortfallSamplesResult`, this result does not support timestep indexing or contain the within-event shortfall profile or peak shortfall.
-Each event has `start_idx`, `end_idx` and `energy` fields.
+Unlike `ShortfallSamplesResult`, this result does not support timestep indexing or contain the within-event shortfall profile.
+For each recorded event, `start_idx` and `end_idx` identify the first and last timesteps with shortfall.
+Over those timesteps, `energy` stores the sum of the shortfall power values and `peak_power` stores the largest of those values in the model's power unit.
+For a system event, the shortfall at each timestep is the total across all regions.
 
 ```julia
 if !isempty(system_events)
@@ -199,8 +201,7 @@ The maximum metrics also report zero standard error because they return observed
 Duration metric values count simulation timesteps and their display identifies the timestep length and unit.
 Energy metrics use the system's configured energy unit, such as MWh or kWh.
 The internal `event.energy` field is an unconverted sum of shortfall power values, so it must not be interpreted directly as energy in that unit.
-For example, a shortfall of 2 MW in the first hour and 3 MW in the second gives 5 MWh of unserved energy.
-The [exported JSON record](@ref exporting_shortfall_events) stores that total in its `energy` field when the model uses MWh.
+The [exported JSON record](@ref exporting_shortfall_events) stores the converted value in its `energy` field.
 
 ### Surplus
 The Surplus family of result specifications (`Surplus` and

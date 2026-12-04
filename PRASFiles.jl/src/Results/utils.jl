@@ -143,6 +143,7 @@ struct EventRecord
     end_timestamp::ZonedDateTime
     duration_periods::Int64
     energy::Float64
+    peak_power::Union{Nothing, Int64} # Older event records omit this field.
 end
 
 struct RegionResult
@@ -258,6 +259,7 @@ function _get_eventrecords(
                 end_event_timestamp(events, ev),
                 duration_periods(ev),
                 p2e * event_energy(ev),
+                ev.peak_power,
             )
             record_idx += 1
         end

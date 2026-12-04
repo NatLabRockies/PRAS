@@ -267,14 +267,14 @@ end
     r, r_bad = DD.testresource, DD.notaresource
     event = PRASCore.Results.ShortfallEvent
     system_events = [
-        [event(1, 3, 6), event(6, 8, 12)],
-        [event(3, 6, 20)],
+        [event(1, 3, 6, 3), event(6, 8, 12, 5)],
+        [event(3, 6, 20, 8)],
         event[],
     ]
     region_events = [event[] for _ in 1:DD.nresources, _ in 1:3]
     region_events[1, 1] = copy(system_events[1])
-    region_events[1, 2] = [event(3, 4, 6)]
-    region_events[2, 2] = [event(5, 6, 14)]
+    region_events[1, 2] = [event(3, 4, 6, 4)]
+    region_events[2, 2] = [event(5, 6, 14, 8)]
     result = PRASCore.Results.ShortfallEventsResult{N,1,Hour,MW,MWh}(
         Regions{N,MW}(DD.resourcenames, DD.resource_vals),
         DD.periods, system_events, region_events)
@@ -293,13 +293,13 @@ end
     selected = @test_logs eventsinterval(result, DD.periods)
     @test selected == system_events
     empty!(selected[1])
-    @test result[1] == [event(1, 3, 6), event(6, 8, 12)]
+    @test result[1] == [event(1, 3, 6, 3), event(6, 8, 12, 5)]
 
     # Inclusive boundaries and an event spanning the entire interval
 
     excluded_two = r"Excluded 2 overlapping events"
     selected = @test_logs (:info, excluded_two) eventsinterval(result, DD.periods[3:6])
-    @test selected == [event[], [event(3, 6, 20)], event[]]
+    @test selected == [event[], [event(3, 6, 20, 8)], event[]]
     selected = @test_logs (:info, r"Excluded 1 overlapping events") eventsinterval(
         result, DD.periods[4:5])
     @test selected == [event[], event[], event[]]
@@ -312,15 +312,15 @@ end
     @test selected == [event[], event[], event[]]
     # The range specifies interval endpoints, not a sparse timestep selection.
     selected = @test_logs (:info, excluded_two) eventsinterval(result, DD.periods[3:3:6])
-    @test selected == [event[], [event(3, 6, 20)], event[]]
+    @test selected == [event[], [event(3, 6, 20, 8)], event[]]
 
     # Region-specific selection uses only that region's event boundaries.
 
     selected = @test_logs eventsinterval(result, r, DD.periods[3:6])
-    @test selected == [event[], [event(5, 6, 14)], event[]]
+    @test selected == [event[], [event(5, 6, 14, 8)], event[]]
     selected = @test_logs (:info, excluded_two) eventsinterval(
         result, DD.resourcenames[1], DD.periods[3:6])
-    @test selected == [event[], [event(3, 4, 6)], event[]]
+    @test selected == [event[], [event(3, 4, 6, 4)], event[]]
     selected = @test_logs eventsinterval(result, DD.resourcenames[3], DD.periods)
     @test selected == [event[], event[], event[]]
 

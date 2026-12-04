@@ -252,6 +252,7 @@ using JSON3
         exp_result = JSON3.read(result_path, PRASFiles.SystemEventResult)
         @test exp_result.total_events == event_result.total_events
         @test length(exp_result.system_events) == event_result.total_events
+        @test first(exp_result.system_events).peak_power == first_event.peak_power
 
         empty_sys = PRASFiles.rts_gmlc()
         fill!(empty_sys.regions.load, 0)

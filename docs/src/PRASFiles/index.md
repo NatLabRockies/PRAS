@@ -28,7 +28,7 @@ When we include individual records, we can find system-wide events in `system_ev
 For regional events, we look up the region by name in `region_results` and read its `events` array.
 
 In this hourly model, the event in the first sample spans the timesteps beginning at midnight and 01:00 on January 1.
-The total unserved energy over those two hours is 5 MWh.
+Shortfalls of 2 MW in the first hour and 3 MW in the second give 5 MWh of unserved energy and a peak shortfall of 3 MW.
 
 ```json
 {
@@ -36,6 +36,7 @@ The total unserved energy over those two hours is 5 MWh.
   "start_timestamp": "2020-01-01T00:00:00.000+00:00",
   "end_timestamp": "2020-01-01T01:00:00.000+00:00",
   "duration_periods": 2,
-  "energy": 5.0
+  "energy": 5.0,
+  "peak_power": 3
 }
 ```
