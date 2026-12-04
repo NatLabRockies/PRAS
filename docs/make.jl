@@ -39,6 +39,7 @@ makedocs(
         ],        
         "PRAS Components " => [
             "System Model Specification" => "PRAS/sysmodelspec.md",
+            "PRAS I/O" => "PRASFiles/index.md",
             "Simulation Specifications" => "PRAS/simulations.md",
             "Result Specifications" => "PRAS/results.md",
             "Capacity Credit Calculation" => "PRAS/capacitycredit.md",            
